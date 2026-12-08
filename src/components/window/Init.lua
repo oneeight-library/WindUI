@@ -1291,6 +1291,9 @@ return function(Config)
 				img.ImageRectOffset = iconData[2].ImageRectPosition
 			end
 		end
+		if Window.UIElements.TierBadgeTitle then
+			Window.UIElements.TierBadgeTitle.Visible = not Window.SideBarMinimized
+		end
 	end
 
 	function Window:ToggleSideBar()
@@ -1300,6 +1303,113 @@ return function(Config)
 	ToggleSideBarBtn = Window:CreateTopbarButton("ToggleSideBar", "panel-left-close", function()
 		Window:ToggleSideBar()
 	end, (Window.Topbar.ButtonsType == "Default" and 997 or 998), nil, Color3.fromHex("#F4C948"))
+
+	function Window:SetTierBadge(badgeConfig)
+		badgeConfig = type(badgeConfig) == "table" and badgeConfig or {}
+		local badgeHeight = 36
+		local sideContainer = Window.UIElements.SideBarContainer
+		if not sideContainer then
+			return
+		end
+
+		if Window.UIElements.TierBadge then
+			Window.UIElements.TierBadge:Destroy()
+			Window.UIElements.TierBadge = nil
+			Window.UIElements.TierBadgeTitle = nil
+		end
+
+		local titleText = tostring(badgeConfig.Title or "FREE")
+		local iconName = badgeConfig.Icon or "crown"
+		local bgColor = badgeConfig.Color or "Text"
+		local textColor = badgeConfig.TextColor or "Text"
+		local bgTransp = badgeConfig.Transparency ~= nil and badgeConfig.Transparency or 0.90
+
+		local iconData = Creator.Icon(iconName)
+		local iconImg = New("ImageLabel", {
+			Size = UDim2.new(0, 14, 0, 14),
+			BackgroundTransparency = 1,
+			Image = iconData and iconData[1] or "",
+			ImageRectOffset = iconData and iconData[2] and iconData[2].ImageRectPosition or Vector2.new(),
+			ImageRectSize = iconData and iconData[2] and iconData[2].ImageRectSize or Vector2.new(),
+			ThemeTag = type(textColor) == "string" and { ImageColor3 = textColor } or nil,
+			ImageColor3 = typeof(textColor) == "Color3" and textColor or nil,
+			Visible = iconData ~= nil,
+		})
+
+		local titleLabel = New("TextLabel", {
+			Text = titleText,
+			TextSize = 12,
+			FontFace = Font.new(Creator.Font, Enum.FontWeight.SemiBold),
+			BackgroundTransparency = 1,
+			AutomaticSize = "XY",
+			ThemeTag = type(textColor) == "string" and { TextColor3 = textColor } or nil,
+			TextColor3 = typeof(textColor) == "Color3" and textColor or nil,
+			Visible = not Window.SideBarMinimized,
+		})
+
+		local pill = New("Frame", {
+			Name = "Pill",
+			Size = UDim2.new(1, 0, 1, 0),
+			BackgroundTransparency = bgTransp,
+			ThemeTag = type(bgColor) == "string" and { BackgroundColor3 = bgColor } or nil,
+			BackgroundColor3 = typeof(bgColor) == "Color3" and bgColor or nil,
+			ClipsDescendants = true,
+		}, {
+			New("UICorner", { CornerRadius = UDim.new(0, 10) }),
+			New("UIStroke", {
+				Thickness = 1,
+				Transparency = 0.86,
+				ThemeTag = { Color = "Outline" },
+			}),
+			New("UIListLayout", {
+				FillDirection = "Horizontal",
+				HorizontalAlignment = "Center",
+				VerticalAlignment = "Center",
+				Padding = UDim.new(0, 6),
+			}),
+			iconImg,
+			titleLabel,
+		})
+
+		local wrap = New("Frame", {
+			Name = "TierBadge",
+			Size = UDim2.new(1, 0, 0, badgeHeight),
+			Position = UDim2.new(0, 0, 1, 0),
+			AnchorPoint = Vector2.new(0, 1),
+			BackgroundTransparency = 1,
+			Parent = sideContainer,
+		}, {
+			New("UIPadding", {
+				PaddingLeft = UDim.new(0, Window.UIPadding / 2),
+				PaddingRight = UDim.new(0, Window.UIPadding / 2),
+				PaddingBottom = UDim.new(0, Window.UIPadding / 2),
+			}),
+			pill,
+		})
+
+		Window.UIElements.TierBadge = wrap
+		Window.UIElements.TierBadgeTitle = titleLabel
+
+		if Window.UIElements.SideBar then
+			Window.UIElements.SideBar.Position = UDim2.new(0, 0, 1, -badgeHeight)
+			Window.UIElements.SideBar.Size = UDim2.new(
+				1,
+				Window.ScrollBarEnabled and -3 - (Window.UIPadding / 2) or 0,
+				1,
+				(not Window.HideSearchBar and -39 - 6 or 0) - badgeHeight
+			)
+		end
+		local content = sideContainer:FindFirstChild("Content")
+		if content then
+			content.Position = UDim2.new(0, 0, 1, (-Window.UIPadding / 2) - badgeHeight)
+			content.Size = UDim2.new(
+				1,
+				0,
+				1,
+				(not Window.HideSearchBar and -39 - 6 - Window.UIPadding or -Window.UIPadding / 2) - badgeHeight
+			)
+		end
+	end
 
 	function Window:OnOpen(func)
 		Window.OnOpenCallback = func

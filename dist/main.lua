@@ -38838,6 +38838,9 @@ O.ImageRectSize=N[2].ImageRectSize
 O.ImageRectOffset=N[2].ImageRectPosition
 end
 end
+if aw.UIElements.TierBadgeTitle then
+aw.UIElements.TierBadgeTitle.Visible=not aw.SideBarMinimized
+end
 end
 
 function aw.ToggleSideBar(G)
@@ -38847,6 +38850,113 @@ end
 F=aw:CreateTopbarButton("ToggleSideBar","panel-left-close",function()
 aw:ToggleSideBar()
 end,(aw.Topbar.ButtonsType=="Default"and 997 or 998),nil,Color3.fromHex"#F4C948")
+
+function aw.SetTierBadge(G,H)
+H=type(H)=="table"and H or{}
+local J=36
+local L=aw.UIElements.SideBarContainer
+if not L then
+return
+end
+
+if aw.UIElements.TierBadge then
+aw.UIElements.TierBadge:Destroy()
+aw.UIElements.TierBadge=nil
+aw.UIElements.TierBadgeTitle=nil
+end
+
+local M=tostring(H.Title or"FREE")
+local N=H.Icon or"crown"
+local O=H.Color or"Text"
+local P=H.TextColor or"Text"
+local Q=H.Transparency~=nil and H.Transparency or 0.90
+
+local R=an.Icon(N)
+local S=ao("ImageLabel",{
+Size=UDim2.new(0,14,0,14),
+BackgroundTransparency=1,
+Image=R and R[1]or"",
+ImageRectOffset=R and R[2]and R[2].ImageRectPosition or Vector2.new(),
+ImageRectSize=R and R[2]and R[2].ImageRectSize or Vector2.new(),
+ThemeTag=type(P)=="string"and{ImageColor3=P}or nil,
+ImageColor3=typeof(P)=="Color3"and P or nil,
+Visible=R~=nil,
+})
+
+local T=ao("TextLabel",{
+Text=M,
+TextSize=12,
+FontFace=Font.new(an.Font,Enum.FontWeight.SemiBold),
+BackgroundTransparency=1,
+AutomaticSize="XY",
+ThemeTag=type(P)=="string"and{TextColor3=P}or nil,
+TextColor3=typeof(P)=="Color3"and P or nil,
+Visible=not aw.SideBarMinimized,
+})
+
+local U=ao("Frame",{
+Name="Pill",
+Size=UDim2.new(1,0,1,0),
+BackgroundTransparency=Q,
+ThemeTag=type(O)=="string"and{BackgroundColor3=O}or nil,
+BackgroundColor3=typeof(O)=="Color3"and O or nil,
+ClipsDescendants=true,
+},{
+ao("UICorner",{CornerRadius=UDim.new(0,10)}),
+ao("UIStroke",{
+Thickness=1,
+Transparency=0.86,
+ThemeTag={Color="Outline"},
+}),
+ao("UIListLayout",{
+FillDirection="Horizontal",
+HorizontalAlignment="Center",
+VerticalAlignment="Center",
+Padding=UDim.new(0,6),
+}),
+S,
+T,
+})
+
+local V=ao("Frame",{
+Name="TierBadge",
+Size=UDim2.new(1,0,0,J),
+Position=UDim2.new(0,0,1,0),
+AnchorPoint=Vector2.new(0,1),
+BackgroundTransparency=1,
+Parent=L,
+},{
+ao("UIPadding",{
+PaddingLeft=UDim.new(0,aw.UIPadding/2),
+PaddingRight=UDim.new(0,aw.UIPadding/2),
+PaddingBottom=UDim.new(0,aw.UIPadding/2),
+}),
+U,
+})
+
+aw.UIElements.TierBadge=V
+aw.UIElements.TierBadgeTitle=T
+
+if aw.UIElements.SideBar then
+aw.UIElements.SideBar.Position=UDim2.new(0,0,1,-J)
+aw.UIElements.SideBar.Size=UDim2.new(
+1,
+aw.ScrollBarEnabled and-3-(aw.UIPadding/2)or 0,
+1,
+(not aw.HideSearchBar and-45 or 0)-J
+)
+end
+local W=L:FindFirstChild"Content"
+if W then
+W.Position=UDim2.new(0,0,1,(-aw.UIPadding/2)-J)
+W.Size=UDim2.new(
+1,
+0,
+1,
+(not aw.HideSearchBar and-45-aw.UIPadding or-aw.UIPadding/2)-J
+)
+end
+end
 
 function aw.OnOpen(G,H)
 aw.OnOpenCallback=H
