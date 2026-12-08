@@ -36,6 +36,9 @@ function OpenButton.New(Window)
         FontFace = Font.new(Creator.Font, Enum.FontWeight.Medium),
         BackgroundTransparency = 1,
         AutomaticSize = "XY",
+        ThemeTag = {
+            TextColor3 = "Text",
+        },
     })
 
     local DragIconData = Creator.Icon("move")
@@ -62,8 +65,10 @@ function OpenButton.New(Window)
         Size = UDim2.new(0,1,1,0),
         Position = UDim2.new(0,20+16,0.5,0),
         AnchorPoint = Vector2.new(0,0.5),
-        BackgroundColor3 = Color3.new(1,1,1),
-        BackgroundTransparency = .9,
+        ThemeTag = {
+            BackgroundColor3 = "Outline",
+        },
+        BackgroundTransparency = .75,
     })
 
     local Container = New("Frame", {
@@ -86,23 +91,15 @@ function OpenButton.New(Window)
         AutomaticSize = "X",
         Parent = Container,
         Active = false,
-        BackgroundTransparency = .25,
+        BackgroundTransparency = .2,
         ZIndex = 99,
-        BackgroundColor3 = Color3.new(0,0,0),
+        ThemeTag = {
+            BackgroundColor3 = "WindowBackground",
+        },
     }, {
         UIScale,
 	    New("UICorner", {
             CornerRadius = UDim.new(1,0)
-        }),
-        New("UIStroke", {
-            Thickness = 1,
-            ApplyStrokeMode = "Border",
-            Color = Color3.new(1,1,1),
-            Transparency = 0,
-        }, {
-            New("UIGradient", {
-                Color = ColorSequence.new(Color3.fromHex("40c9ff"), Color3.fromHex("e81cff"))
-            })
         }),
         Drag,
         Divider,
@@ -266,14 +263,19 @@ function OpenButton.New(Window)
             OpenButtonMain:SetIcon(OpenButtonModule.Icon)
         end
 
-        Button.UIStroke.UIGradient.Color = OpenButtonModule.Color
+        local stroke = Button:FindFirstChild("UIStroke")
+        if stroke then
+            if stroke:FindFirstChild("UIGradient") then
+                stroke.UIGradient.Color = OpenButtonModule.Color
+            end
+            stroke.Thickness = OpenButtonModule.StrokeThickness
+        end
         if Glow then
             Glow.UIGradient.Color = OpenButtonModule.Color
         end
 
         Button.UICorner.CornerRadius = OpenButtonModule.CornerRadius
         Button.TextButton.UICorner.CornerRadius = UDim.new(OpenButtonModule.CornerRadius.Scale, OpenButtonModule.CornerRadius.Offset-4)
-        Button.UIStroke.Thickness = OpenButtonModule.StrokeThickness
         
         OpenButtonMain:SetScale(OpenButtonModule.Scale)
     end

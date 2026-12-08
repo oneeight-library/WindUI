@@ -57,6 +57,8 @@ return function(Config)
 		HideSearchBar = Config.HideSearchBar ~= false,
 		ScrollBarEnabled = Config.ScrollBarEnabled or false,
 		SideBarWidth = Config.SideBarWidth or 200,
+		SideBarMinimized = Config.SideBarMinimized == true,
+		SideBarMinimizedWidth = Config.SideBarMinimizedWidth or 54,
 		Acrylic = Config.Acrylic or false,
 		NewElements = Config.NewElements or false,
 		IgnoreAlerts = Config.IgnoreAlerts or false,
@@ -813,7 +815,6 @@ return function(Config)
 					Name = "Center",
 					AnchorPoint = Vector2.new(0, 0.5),
 					Position = UDim2.new(0, 0, 0.5, 0),
-					AutomaticSize = "Y",
 					Visible = false,
 				}, {
 					--[[New("UICorner", {
@@ -822,7 +823,8 @@ return function(Config)
 					New("ScrollingFrame", { -- Topbar Center Size
 						Name = "Holder",
 						BackgroundTransparency = 1,
-						AutomaticSize = "Y",
+						Active = false,
+						ScrollingEnabled = false,
 						ScrollBarThickness = 0,
 						ScrollingDirection = "X",
 						AutomaticCanvasSize = "X",
@@ -1257,32 +1259,46 @@ return function(Config)
 		end
 	end)
 
-	Window:CreateTopbarButton("Minimize", "minus", function()
-		if Window.Close then
-			Window:Close()
+	local ToggleSideBarBtn
+	function Window:SetSideBarMinimized(minimized)
+		Window.SideBarMinimized = minimized == true
+		local targetWidth = Window.SideBarMinimized and Window.SideBarMinimizedWidth or Window.SideBarWidth
+		local sideH = Window.User.Enabled and (-Window.Topbar.Height - 42 - (Window.UIPadding * 2)) or -Window.Topbar.Height
+		if Window.UIElements.SideBarContainer then
+			Tween(Window.UIElements.SideBarContainer, 0.22, {
+				Size = UDim2.new(0, targetWidth, 1, sideH),
+			}, Enum.EasingStyle.Quad, Enum.EasingDirection.Out):Play()
 		end
-		-- task.spawn(function()
-		--     task.wait(.3)
-		--     if not Window.IsPC and Window.IsOpenButtonEnabled then
-		--         -- OpenButtonContainer.Visible = true
-		--         --Window.OpenButtonMain:Visible(true)
-		--     end
-		-- end)
+		if Window.UIElements.MainBar then
+			Tween(Window.UIElements.MainBar, 0.22, {
+				Size = UDim2.new(1, -targetWidth, 1, -Window.Topbar.Height),
+			}, Enum.EasingStyle.Quad, Enum.EasingDirection.Out):Play()
+		end
+		if Window.TabModule and Window.TabModule.Tabs then
+			for _, tab in next, Window.TabModule.Tabs do
+				if tab.SetCompact then
+					tab:SetCompact(Window.SideBarMinimized, false)
+				end
+			end
+		end
+		if ToggleSideBarBtn then
+			local iconName = Window.SideBarMinimized and "panel-left-open" or "panel-left-close"
+			local iconData = Creator.Icon(iconName)
+			local img = ToggleSideBarBtn:FindFirstChildWhichIsA("ImageLabel", true)
+			if img and iconData then
+				img.Image = iconData[1]
+				img.ImageRectSize = iconData[2].ImageRectSize
+				img.ImageRectOffset = iconData[2].ImageRectPosition
+			end
+		end
+	end
 
-		-- local NotifiedText = Window.IsPC and "Press " .. Window.ToggleKey.Name .. " to open the Window" or "Click the Button to open the Window"
+	function Window:ToggleSideBar()
+		Window:SetSideBarMinimized(not Window.SideBarMinimized)
+	end
 
-		-- if not Window.IsOpenButtonEnabled then
-		--     Notified = true
-		-- end
-		-- if not Notified then
-		--     Notified = not Notified
-		--     Config.WindUI:Notify({
-		--         Title = "Minimize",
-		--         Content = "You've closed the Window. " .. NotifiedText,
-		--         Icon = "eye-off",
-		--         Duration = 5,
-		--     })
-		-- end
+	ToggleSideBarBtn = Window:CreateTopbarButton("ToggleSideBar", "panel-left-close", function()
+		Window:ToggleSideBar()
 	end, (Window.Topbar.ButtonsType == "Default" and 997 or 998), nil, Color3.fromHex("#F4C948"))
 
 	function Window:OnOpen(func)
@@ -1358,7 +1374,7 @@ return function(Config)
 			end
 
 			if Window.OpenButtonMain and Window.IsOpenButtonEnabled then
-				Window.OpenButtonMain:Visible(false)
+				Window.OpenButtonMain:Visible(true)
 			end
 
 			--[[Config.WindUI.UIScaleObj.Scale -= 1 - 0.85
@@ -1642,9 +1658,7 @@ return function(Config)
 
 	if Window.OpenButtonMain and Window.OpenButtonMain.Button then
 		Creator.AddSignal(Window.OpenButtonMain.Button.TextButton.MouseButton1Click, function()
-			-- OpenButtonContainer.Visible = false
-			--Window.OpenButtonMain:Visible(false)
-			Window:Open()
+			Window:Toggle()
 		end)
 	end
 

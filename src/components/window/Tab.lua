@@ -9,6 +9,7 @@ local Mouse = Players.LocalPlayer:GetMouse()
 
 local Creator = require("../../modules/Creator")
 local New = Creator.New
+local Tween = Creator.Tween
 
 local CreateToolTip = require("../ui/Tooltip").New
 local CreateScrollSlider = require("../ui/ScrollSlider").New
@@ -127,6 +128,7 @@ function TabModule.New(Config, UIScale)
 			},
 			ImageTransparency = 1, -- .95
 			Name = "Frame",
+			ClipsDescendants = true,
 		}, {
 			New("UIListLayout", {
 				SortOrder = "LayoutOrder",
@@ -143,7 +145,8 @@ function TabModule.New(Config, UIScale)
 				TextSize = 15,
 				Size = UDim2.new(1, 0, 0, 0),
 				FontFace = Font.new(Creator.Font, Enum.FontWeight.Medium),
-				TextWrapped = true,
+				TextWrapped = false,
+				TextTruncate = Enum.TextTruncate.AtEnd,
 				RichText = true,
 				AutomaticSize = "Y",
 				LayoutOrder = 2,
@@ -506,6 +509,47 @@ function TabModule.New(Config, UIScale)
 		return TabModule:SelectTab(Tab.Index)
 	end
 
+	function Tab:SetCompact(compact, instant)
+		local frame = Tab.UIElements.Main and Tab.UIElements.Main:FindFirstChild("Frame")
+		if not frame then return end
+		frame.ClipsDescendants = true
+		local textLbl = frame:FindFirstChildOfClass("TextLabel")
+		local pad = frame:FindFirstChildOfClass("UIPadding")
+		local targetAlpha = compact and 1 or (Tab.Selected and 0 or (not Tab.Locked and 0.4 or 0.7))
+		local sideW = Window.SideBarMinimizedWidth or 54
+		local sidePad = (Window.UIPadding or 14)
+		local compactLeft = math.max(4, math.floor(((sideW - sidePad) - 16) * 0.5))
+		local targetPadLeft = compact and compactLeft or Tab.TabPaddingX
+		local dur = instant and 0 or 0.22
+
+		if textLbl then
+			textLbl.TextWrapped = false
+			textLbl.TextTruncate = Enum.TextTruncate.AtEnd
+			if compact then
+				if dur == 0 then
+					textLbl.TextTransparency = 1
+				else
+					Tween(textLbl, dur, { TextTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out):Play()
+				end
+			else
+				Creator.SetThemeTag(textLbl, {
+					TextTransparency = Tab.Selected and "TabTextTransparencyActive" or "TabTextTransparency",
+				}, dur)
+			end
+		end
+		if pad then
+			if dur == 0 then
+				pad.PaddingLeft = UDim.new(0, targetPadLeft)
+			else
+				Tween(pad, dur, { PaddingLeft = UDim.new(0, targetPadLeft) }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out):Play()
+			end
+		end
+	end
+
+	if Window.SideBarMinimized then
+		Tab:SetCompact(true, true)
+	end
+
 	task.spawn(function()
 		local EmptyPageIcon
 		if Tab.CustomEmptyPage.Icon then
@@ -595,9 +639,11 @@ function TabModule:SelectTab(TabIndex)
 						ImageTransparency = "TabBorderTransparency",
 					}, 0.15)
 				end
-				Creator.SetThemeTag(TabObject.UIElements.Main.Frame.TextLabel, {
-					TextTransparency = "TabTextTransparency",
-				}, 0.15)
+				if not (Window and Window.SideBarMinimized) then
+					Creator.SetThemeTag(TabObject.UIElements.Main.Frame.TextLabel, {
+						TextTransparency = "TabTextTransparency",
+					}, 0.15)
+				end
 				if TabObject.UIElements.Icon and not TabObject.IconColor then
 					Creator.SetThemeTag(TabObject.UIElements.Icon.ImageLabel, {
 						ImageTransparency = "TabIconTransparency",
@@ -615,9 +661,11 @@ function TabModule:SelectTab(TabIndex)
 				ImageTransparency = "TabBorderTransparencyActive",
 			}, 0.15)
 		end
-		Creator.SetThemeTag(TabModule.Tabs[TabIndex].UIElements.Main.Frame.TextLabel, {
-			TextTransparency = "TabTextTransparencyActive",
-		}, 0.15)
+		if not (Window and Window.SideBarMinimized) then
+			Creator.SetThemeTag(TabModule.Tabs[TabIndex].UIElements.Main.Frame.TextLabel, {
+				TextTransparency = "TabTextTransparencyActive",
+			}, 0.15)
+		end
 		if TabModule.Tabs[TabIndex].UIElements.Icon and not TabModule.Tabs[TabIndex].IconColor then
 			Creator.SetThemeTag(TabModule.Tabs[TabIndex].UIElements.Icon.ImageLabel, {
 				ImageTransparency = "TabIconTransparencyActive",

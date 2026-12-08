@@ -9,14 +9,16 @@ function Tag:New(TagConfig, Parent)
 		Title = TagConfig.Title or "Tag",
 		Icon = TagConfig.Icon,
 		Color = TagConfig.Color or Color3.fromHex("#315dff"),
+		TextColor = TagConfig.TextColor,
+		Transparency = TagConfig.Transparency or 0,
 		Radius = TagConfig.Radius or 999,
 		Border = TagConfig.Border or false,
 
 		TagFrame = nil,
-		Height = 26,
-		Padding = 10,
-		TextSize = 14,
-		IconSize = 16,
+		Height = 22,
+		Padding = 8,
+		TextSize = 12,
+		IconSize = 14,
 	}
 
 	local TagIcon
@@ -36,9 +38,16 @@ function Tag:New(TagConfig, Parent)
 		TextSize = TagModule.TextSize,
 		FontFace = Font.new(Creator.Font, Enum.FontWeight.SemiBold),
 		Text = TagModule.Title,
-		TextColor3 = typeof(TagModule.Color) == "Color3" and Creator.GetTextColorForHSB(TagModule.Color) or typeof(
-			TagModule.Color
-		) == "string" and (Creator.GetTextColorForHSB(Creator.GetThemeProperty(TagModule.Color, Creator.Theme))),
+		ZIndex = 2,
+		TextColor3 = typeof(TagModule.TextColor) == "Color3" and TagModule.TextColor
+			or (typeof(TagModule.TextColor) ~= "string" and (
+				(typeof(TagModule.Color) == "Color3" and Creator.GetTextColorForHSB(TagModule.Color))
+				or (typeof(TagModule.Color) == "string" and Creator.GetTextColorForHSB(Creator.GetThemeProperty(TagModule.Color, Creator.Theme)))
+			))
+			or nil,
+		ThemeTag = typeof(TagModule.TextColor) == "string" and {
+			TextColor3 = TagModule.TextColor,
+		} or nil,
 		LayoutOrder = 9999,
 	})
 
@@ -60,6 +69,7 @@ function Tag:New(TagConfig, Parent)
 		AutomaticSize = "X",
 		Size = UDim2.new(0, 0, 0, TagModule.Height),
 		Parent = Parent,
+		ImageTransparency = TagModule.Transparency,
 		ImageColor3 = typeof(TagModule.Color) == "Color3" and TagModule.Color
 			or typeof(TagModule.Color) == "table" and Color3.new(1, 1, 1)
 			or nil,
@@ -72,6 +82,7 @@ function Tag:New(TagConfig, Parent)
 			Size = UDim2.new(1, 1, 1, 1),
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.new(0.5, 0, 0.5, 0),
+			ZIndex = 1,
 			ThemeTag = {
 				ImageColor3 = "White",
 			},
@@ -82,6 +93,7 @@ function Tag:New(TagConfig, Parent)
 			AutomaticSize = "X",
 			Name = "Content",
 			BackgroundTransparency = 1,
+			ZIndex = 2,
 		}, {
 			TagIcon,
 			TagTitle,
@@ -157,9 +169,13 @@ function Tag:New(TagConfig, Parent)
 	end
 
 	Creator:OnThemeChange(function(NewTheme, OldTheme)
-		TagTitle.TextColor3 = Creator.GetTextColorForHSB(Creator.GetThemeProperty(TagModule.Color, Creator.Theme))
-		TagIcon.ImageLabel.ImageColor3 =
-			Creator.GetTextColorForHSB(Creator.GetThemeProperty(TagModule.Color, Creator.Theme))
+		if not TagModule.TextColor and typeof(TagModule.Color) == "string" then
+			local col = Creator.GetTextColorForHSB(Creator.GetThemeProperty(TagModule.Color, Creator.Theme))
+			TagTitle.TextColor3 = col
+			if TagIcon and TagIcon.ImageLabel then
+				TagIcon.ImageLabel.ImageColor3 = col
+			end
+		end
 	end)
 
 	return TagModule

@@ -8,6 +8,7 @@ return {
 		Keybind = require("./Keybind"),
 		Input = require("./Input"),
 		Dropdown = require("./Dropdown"),
+		Selector = require("./Selector"),
 		Code = require("./Code"),
 		Colorpicker = require("./Colorpicker"),
 		Section = require("./Section"),
