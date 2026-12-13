@@ -3,10 +3,10 @@ local New = Creator.New
 local Tween = Creator.Tween
 
 local NotificationModule = {
-	Size = UDim2.new(0, 300, 1, -100 - 56),
-	SizeLower = UDim2.new(0, 300, 1, -56),
-	UICorner = 18,
-	UIPadding = 14,
+	Size = UDim2.new(0, 260, 1, -100 - 56),
+	SizeLower = UDim2.new(0, 260, 1, -56),
+	UICorner = 12,
+	UIPadding = 10,
 	--ButtonPadding = 9,
 	Holder = nil,
 	NotificationIndex = 0,
@@ -14,6 +14,12 @@ local NotificationModule = {
 }
 
 function NotificationModule.Init(Parent)
+	local cam = workspace.CurrentCamera
+	local vpX = (cam and cam.ViewportSize and cam.ViewportSize.X) or 1280
+	local toastWidth = math.clamp(math.floor(vpX * 0.68), 210, 260)
+	NotificationModule.Size = UDim2.new(0, toastWidth, 1, -100 - 56)
+	NotificationModule.SizeLower = UDim2.new(0, toastWidth, 1, -56)
+
 	local NotModule = {
 		Lower = false,
 	}
@@ -24,7 +30,7 @@ function NotificationModule.Init(Parent)
 	end
 
 	NotModule.Frame = New("Frame", {
-		Position = UDim2.new(1, -116 / 4, 0, 56),
+		Position = UDim2.new(1, -16, 0, 56),
 		AnchorPoint = Vector2.new(1, 0),
 		Size = NotificationModule.Size,
 		Parent = Parent,
@@ -38,10 +44,10 @@ function NotificationModule.Init(Parent)
 			HorizontalAlignment = "Center",
 			SortOrder = "LayoutOrder",
 			VerticalAlignment = "Bottom",
-			Padding = UDim.new(0, 8),
+			Padding = UDim.new(0, 6),
 		}),
 		New("UIPadding", {
-			PaddingBottom = UDim.new(0, 116 / 4),
+			PaddingBottom = UDim.new(0, 16),
 		}),
 	})
 	return NotModule
@@ -107,7 +113,7 @@ function NotificationModule.New(Config)
 			"Notification",
 			Notification.IconThemed
 		)
-		Icon.Size = UDim2.new(0, 26, 0, 26)
+		Icon.Size = UDim2.new(0, 20, 0, 20)
 		Icon.Position = UDim2.new(0, NotificationModule.UIPadding, 0, NotificationModule.UIPadding)
 		-- Icon.LayoutOrder = -1
 	end
@@ -120,7 +126,7 @@ function NotificationModule.New(Config)
 			ImageRectSize = CloseIconData and CloseIconData[2] and CloseIconData[2].ImageRectSize,
 			ImageRectOffset = CloseIconData and CloseIconData[2] and CloseIconData[2].ImageRectPosition,
 			BackgroundTransparency = 1,
-			Size = UDim2.new(0, 16, 0, 16),
+			Size = UDim2.new(0, 14, 0, 14),
 			Position = UDim2.new(1, -NotificationModule.UIPadding, 0, NotificationModule.UIPadding),
 			AnchorPoint = Vector2.new(1, 0),
 			ThemeTag = {
@@ -148,7 +154,7 @@ function NotificationModule.New(Config)
 	})
 
 	local TextContainer = New("Frame", {
-		Size = UDim2.new(1, Notification.Icon and -28 - NotificationModule.UIPadding or 0, 1, 0),
+		Size = UDim2.new(1, Notification.Icon and -22 - NotificationModule.UIPadding or 0, 1, 0),
 		Position = UDim2.new(1, 0, 0, 0),
 		AnchorPoint = Vector2.new(1, 0),
 		BackgroundTransparency = 1,
@@ -162,12 +168,12 @@ function NotificationModule.New(Config)
 		}),
 		New("TextLabel", {
 			AutomaticSize = "Y",
-			Size = UDim2.new(1, -30 - NotificationModule.UIPadding, 0, 0),
+			Size = UDim2.new(1, -22 - NotificationModule.UIPadding, 0, 0),
 			TextWrapped = true,
 			TextXAlignment = "Left",
 			RichText = true,
 			BackgroundTransparency = 1,
-			TextSize = 18,
+			TextSize = 14,
 			ThemeTag = {
 				TextColor3 = "NotificationTitle",
 				TextTransparency = "NotificationTitleTransparency",
@@ -189,7 +195,7 @@ function NotificationModule.New(Config)
 			RichText = true,
 			BackgroundTransparency = 1,
 			--TextTransparency = .4,
-			TextSize = 15,
+			TextSize = 12,
 			ThemeTag = {
 				TextColor3 = "NotificationContent",
 				TextTransparency = "NotificationContentTransparency",
@@ -258,6 +264,13 @@ function NotificationModule.New(Config)
 		TextContainer,
 		Icon,
 		CloseButton,
+		New("UIStroke", {
+			Thickness = 1,
+			Transparency = 0.88,
+			ThemeTag = {
+				Color = "Outline",
+			},
+		}),
 	})
 
 	local MainContainer = New("Frame", {

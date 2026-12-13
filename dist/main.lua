@@ -25881,10 +25881,10 @@ local d=b.New
 local e=b.Tween
 
 local f={
-Size=UDim2.new(0,300,1,-156),
-SizeLower=UDim2.new(0,300,1,-56),
-UICorner=18,
-UIPadding=14,
+Size=UDim2.new(0,260,1,-156),
+SizeLower=UDim2.new(0,260,1,-56),
+UICorner=12,
+UIPadding=10,
 
 Holder=nil,
 NotificationIndex=0,
@@ -25892,17 +25892,23 @@ Notifications={},
 }
 
 function f.Init(g)
-local h={
+local h=workspace.CurrentCamera
+local i=(h and h.ViewportSize and h.ViewportSize.X)or 1280
+local l=math.clamp(math.floor(i*0.68),210,260)
+f.Size=UDim2.new(0,l,1,-156)
+f.SizeLower=UDim2.new(0,l,1,-56)
+
+local m={
 Lower=false,
 }
 
-function h.SetLower(i)
-h.Lower=i
-h.Frame.Size=i and f.SizeLower or f.Size
+function m.SetLower(p)
+m.Lower=p
+m.Frame.Size=p and f.SizeLower or f.Size
 end
 
-h.Frame=d("Frame",{
-Position=UDim2.new(1,-29,0,56),
+m.Frame=d("Frame",{
+Position=UDim2.new(1,-16,0,56),
 AnchorPoint=Vector2.new(1,0),
 Size=f.Size,
 Parent=g,
@@ -25916,13 +25922,13 @@ d("UIListLayout",{
 HorizontalAlignment="Center",
 SortOrder="LayoutOrder",
 VerticalAlignment="Bottom",
-Padding=UDim.new(0,8),
+Padding=UDim.new(0,6),
 }),
 d("UIPadding",{
-PaddingBottom=UDim.new(0,29),
+PaddingBottom=UDim.new(0,16),
 }),
 })
-return h
+return m
 end
 
 function f.New(g)
@@ -25985,7 +25991,7 @@ g.Window,
 "Notification",
 h.IconThemed
 )
-i.Size=UDim2.new(0,26,0,26)
+i.Size=UDim2.new(0,20,0,20)
 i.Position=UDim2.new(0,f.UIPadding,0,f.UIPadding)
 
 end
@@ -25998,7 +26004,7 @@ Image=m and m[1],
 ImageRectSize=m and m[2]and m[2].ImageRectSize,
 ImageRectOffset=m and m[2]and m[2].ImageRectPosition,
 BackgroundTransparency=1,
-Size=UDim2.new(0,16,0,16),
+Size=UDim2.new(0,14,0,14),
 Position=UDim2.new(1,-f.UIPadding,0,f.UIPadding),
 AnchorPoint=Vector2.new(1,0),
 ThemeTag={
@@ -26026,7 +26032,7 @@ ImageColor3="NotificationDuration",
 })
 
 local p=d("Frame",{
-Size=UDim2.new(1,h.Icon and-28-f.UIPadding or 0,1,0),
+Size=UDim2.new(1,h.Icon and-22-f.UIPadding or 0,1,0),
 Position=UDim2.new(1,0,0,0),
 AnchorPoint=Vector2.new(1,0),
 BackgroundTransparency=1,
@@ -26040,12 +26046,12 @@ PaddingBottom=UDim.new(0,f.UIPadding),
 }),
 d("TextLabel",{
 AutomaticSize="Y",
-Size=UDim2.new(1,-30-f.UIPadding,0,0),
+Size=UDim2.new(1,-22-f.UIPadding,0,0),
 TextWrapped=true,
 TextXAlignment="Left",
 RichText=true,
 BackgroundTransparency=1,
-TextSize=18,
+TextSize=14,
 ThemeTag={
 TextColor3="NotificationTitle",
 TextTransparency="NotificationTitleTransparency",
@@ -26067,7 +26073,7 @@ TextXAlignment="Left",
 RichText=true,
 BackgroundTransparency=1,
 
-TextSize=15,
+TextSize=12,
 ThemeTag={
 TextColor3="NotificationContent",
 TextTransparency="NotificationContentTransparency",
@@ -26136,6 +26142,13 @@ CornerRadius=UDim.new(0,f.UICorner),
 p,
 i,
 l,
+d("UIStroke",{
+Thickness=1,
+Transparency=0.88,
+ThemeTag={
+Color="Outline",
+},
+}),
 })
 
 local u=d("Frame",{
